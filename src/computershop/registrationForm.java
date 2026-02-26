@@ -1,0 +1,514 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package computershop;
+
+import config.dbConnector;
+import config.passwordHasher;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.security.NoSuchAlgorithmException;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+
+
+public class registrationForm extends javax.swing.JFrame {
+
+    /**
+     * Creates new form registrationForm
+     */
+    public registrationForm() {
+        initComponents();
+    }
+    public String destination =""; 
+    File selectedFile;
+    public String oldpath;
+    public String path;
+    
+    public int FileExistenceChecker(String path){
+        File file = new File(path);
+        String fileName = file.getName();
+        
+        Path filePath = Paths.get("src/userimages", fileName);
+        boolean fileExists = Files.exists(filePath);
+        
+        if (fileExists) {
+            return 1;
+        } else {
+            return 0;
+        }
+    
+    }
+    public static int getHeightFromWidth(String imagePath, int desiredWidth) {
+        try {
+            // Read the image file
+            File imageFile = new File(imagePath);
+            BufferedImage image = ImageIO.read(imageFile);
+            
+            // Get the original width and height of the image
+            int originalWidth = image.getWidth();
+            int originalHeight = image.getHeight();
+            
+            // Calculate the new height based on the desired width and the aspect ratio
+            int newHeight = (int) ((double) desiredWidth / originalWidth * originalHeight);
+            
+            return newHeight;
+        } catch (IOException ex) {
+            System.out.println("No image found!");
+        }
+        
+        return -1;
+    }
+    
+    public  ImageIcon ResizeImage(String ImagePath, byte[] pic, JLabel label) {
+    ImageIcon MyImage = null;
+        if(ImagePath !=null){
+            MyImage = new ImageIcon(ImagePath);
+        }else{
+            MyImage = new ImageIcon(pic);
+        }
+        
+    int newHeight = getHeightFromWidth(ImagePath, label.getWidth());
+
+    Image img = MyImage.getImage();
+    Image newImg = img.getScaledInstance(label.getWidth(), newHeight, Image.SCALE_SMOOTH);
+    ImageIcon image = new ImageIcon(newImg);
+    return image;
+}
+      public void imageUpdater(String existingFilePath, String newFilePath){
+        File existingFile = new File(existingFilePath);
+        if (existingFile.exists()) {
+            String parentDirectory = existingFile.getParent();
+            File newFile = new File(newFilePath);
+            String newFileName = newFile.getName();
+            File updatedFile = new File(parentDirectory, newFileName);
+            existingFile.delete();
+            try {
+                Files.copy(newFile.toPath(), updatedFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                System.out.println("Image updated successfully.");
+            } catch (IOException e) {
+                System.out.println("Error occurred while updating the image: "+e);
+            }
+        } else {
+            try{
+                Files.copy(selectedFile.toPath(), new File(destination).toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }catch(IOException e){
+                System.out.println("Error on update!");
+            }
+        }
+    
+      }
+    
+   public static String em, uname;
+    
+    public boolean duplicateCheck(){
+        
+        dbConnector dbc = new dbConnector();
+        
+        try{
+        String query = "SELECT * FROM tbl_user  WHERE u_username = '" +un.getText()+ "' OR u_email = '" +email.getText()+ "'";
+            ResultSet resultSet = dbc.getData(query);
+            
+            if(resultSet.next()){
+                em = resultSet.getString("u_email");
+                if(em.equals(email.getText())){
+                    JOptionPane.showMessageDialog(null, "Email is Already Used!");
+                    email.setText("");  
+                }
+                uname = resultSet.getString("u_username");
+                if(uname.equals(un.getText())){
+                    JOptionPane.showMessageDialog(null, "Username is Already Used!");
+                    un.setText("");
+                }
+                return true;
+            }else{
+                return false;
+            }
+        }catch(SQLException ex){
+            System.out.println(""+ex);
+            return false;
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel2 = new javax.swing.JLabel();
+        Container = new javax.swing.JPanel();
+        ut = new javax.swing.JComboBox<>();
+        ans = new javax.swing.JTextField();
+        jLabel11 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        cn = new javax.swing.JTextField();
+        Header = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        un = new javax.swing.JTextField();
+        jLabel7 = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
+        jButton2 = new javax.swing.JButton();
+        cpass = new javax.swing.JPasswordField();
+        jLabel8 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        sq = new javax.swing.JComboBox<>();
+        jLabel10 = new javax.swing.JLabel();
+        email = new javax.swing.JTextField();
+        pw = new javax.swing.JPasswordField();
+        jLabel12 = new javax.swing.JLabel();
+        showpass = new javax.swing.JCheckBox();
+        jLabel13 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jTextField1 = new javax.swing.JTextField();
+
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image/Cream and Brown Retro Cafe Logo.png"))); // NOI18N
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        Container.setBackground(new java.awt.Color(255, 255, 255));
+        Container.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        ut.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        ut.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "USER" }));
+        ut.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        Container.add(ut, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 330, 220, 30));
+
+        ans.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        ans.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        ans.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ansActionPerformed(evt);
+            }
+        });
+        Container.add(ans, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 490, 220, 30));
+
+        jLabel11.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel11.setText("SECURITY ANSWER:");
+        Container.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 470, 180, 70));
+
+        jLabel6.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel6.setText("SECURITY QUESTION:");
+        Container.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 430, 180, 70));
+
+        cn.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        cn.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        Container.add(cn, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 290, 220, 30));
+
+        Header.setBackground(new java.awt.Color(51, 51, 0));
+        Header.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel1.setFont(new java.awt.Font("Bookman Old Style", 3, 36)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 204));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("KENZO COMPUTER CAFE");
+        Header.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 30, 940, -1));
+
+        Container.add(Header, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 940, 110));
+
+        jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        Container.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 109, -1, 390));
+
+        jLabel4.setFont(new java.awt.Font("Bookman Old Style", 3, 20)); // NOI18N
+        jLabel4.setText("REGISTRATION FORM");
+        Container.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 140, 240, 50));
+
+        jLabel5.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel5.setText("USER TYPE:");
+        Container.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 310, 120, 70));
+
+        un.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        un.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        un.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                unActionPerformed(evt);
+            }
+        });
+        Container.add(un, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 210, 220, 30));
+
+        jLabel7.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel7.setText("USERNAME:");
+        Container.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 210, 100, 30));
+
+        jButton1.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        jButton1.setText("CANCEL");
+        jButton1.setBorder(javax.swing.BorderFactory.createMatteBorder(2, 2, 2, 2, new java.awt.Color(51, 51, 0)));
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        Container.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 560, 90, -1));
+
+        jButton2.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        jButton2.setText("REGISTER");
+        jButton2.setBorder(javax.swing.BorderFactory.createMatteBorder(2, 2, 2, 2, new java.awt.Color(51, 51, 0)));
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+        Container.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 560, 100, -1));
+
+        cpass.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        cpass.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        Container.add(cpass, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 410, 220, 30));
+
+        jLabel8.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel8.setText("CONFIRM PASS:");
+        Container.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 400, 130, 50));
+
+        jLabel9.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel9.setText("EMAIL:");
+        Container.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 240, 120, 50));
+
+        sq.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        sq.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "What is your favorite food?", "What is your mother's maiden name?", "What was the name of your first school?", "What is the name of your first pet?", "What city were you born in?" }));
+        sq.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        Container.add(sq, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 450, 220, 30));
+
+        jLabel10.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel10.setText("CONTACT:");
+        Container.add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 270, 120, 70));
+
+        email.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        email.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        email.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                emailActionPerformed(evt);
+            }
+        });
+        Container.add(email, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 250, 220, 30));
+
+        pw.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        pw.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(51, 51, 0), 2));
+        Container.add(pw, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 370, 220, 30));
+
+        jLabel12.setFont(new java.awt.Font("Bookman Old Style", 3, 14)); // NOI18N
+        jLabel12.setText("PASSWORD:");
+        Container.add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 360, 120, 50));
+
+        showpass.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        showpass.setText("Show password");
+        showpass.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                showpassActionPerformed(evt);
+            }
+        });
+        Container.add(showpass, new org.netbeans.lib.awtextra.AbsoluteConstraints(750, 530, 130, 20));
+
+        jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image/Cream and Brown Retro Cafe Logo.png"))); // NOI18N
+        Container.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 110, 480, 500));
+
+        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image/Cream and Brown Retro Cafe Logo (2).png"))); // NOI18N
+        Container.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(-20, 110, 480, 500));
+
+        jTextField1.setText("jTextField1");
+        Container.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 510, -1, -1));
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(Container, javax.swing.GroupLayout.PREFERRED_SIZE, 937, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(Container, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void unActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_unActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_unActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        loginForm lfm = new loginForm();
+        lfm.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+
+if (un.getText().isEmpty() || email.getText().isEmpty() || cn.getText().isEmpty()
+   || pw.getText().isEmpty() || cpass.getText().isEmpty() || ans.getText().isEmpty()) {
+    
+    JOptionPane.showMessageDialog(null, "All fields are required!");
+
+} else if (pw.getText().length() < 8) {
+    JOptionPane.showMessageDialog(null, "Password must be at least 8 characters long.");
+    pw.setText("");
+    cpass.setText(""); 
+
+} else if (!email.getText().endsWith("@gmail.com")) {
+    JOptionPane.showMessageDialog(null, "Invalid email format.");
+    email.setText("");
+
+} else if (!isValidContactNumber(cn.getText())) {
+    JOptionPane.showMessageDialog(null, "Contact number must contain only digits and be 11 digits long.");
+    cn.setText("");
+
+} else if (duplicateCheck()) {                 
+    System.out.println("Duplicate Exist!");  
+
+} else if (!pw.getText().equals(cpass.getText())) {
+    JOptionPane.showMessageDialog(null, "Passwords do not match.");
+    pw.setText("");
+    cpass.setText(""); 
+
+} else {
+    dbConnector dbc = new dbConnector();
+
+    try {
+        String hashedPass = passwordHasher.hashPassword(pw.getText());
+        String question = sq.getSelectedItem().toString();
+        String answerHashed = passwordHasher.hashPassword(ans.getText());
+        String status = "Pending";
+        String image = "Undecided";
+
+        // Use correct column names matching your table
+        String sql = "INSERT INTO tbl_user (u_username, u_email, u_contact, u_usertype, u_password, u_status, u_question, u_answer, u_image) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        PreparedStatement pst = dbc.connect.prepareStatement(sql);
+        pst.setString(1, un.getText());
+        pst.setString(2, email.getText());
+        pst.setString(3, cn.getText());
+        pst.setString(4, ut.getSelectedItem().toString());
+        pst.setString(5, hashedPass);
+        pst.setString(6, "Pending");
+        pst.setString(7, question);
+        pst.setString(8, answerHashed);
+        pst.setString(9, image);
+
+        int inserted = pst.executeUpdate();
+
+        if (inserted > 0) {
+            JOptionPane.showMessageDialog(null, "Inserted Successfully!");
+            loginForm lfr = new loginForm();
+            lfr.setVisible(true);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(null, "Connection Error!");
+        }
+
+    } catch (Exception ex) {
+        ex.printStackTrace();
+        JOptionPane.showMessageDialog(null, "An error occurred: " + ex.getMessage());
+    }
+}
+    }
+// Utility method
+private boolean isValidContactNumber(String contact) {
+    return contact.matches("\\d{11}");
+
+       
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void emailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emailActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_emailActionPerformed
+
+    private void showpassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_showpassActionPerformed
+        if(showpass.isSelected()){
+            pw.setEchoChar((char)0);
+            cpass.setEchoChar((char)0);
+        }
+        else {
+            pw.setEchoChar('*');
+            cpass.setEchoChar('*');
+        }
+    }//GEN-LAST:event_showpassActionPerformed
+
+    private void ansActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ansActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_ansActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(registrationForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(registrationForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(registrationForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(registrationForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new registrationForm().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel Container;
+    private javax.swing.JPanel Header;
+    private javax.swing.JTextField ans;
+    private javax.swing.JTextField cn;
+    private javax.swing.JPasswordField cpass;
+    private javax.swing.JTextField email;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel13;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JTextField jTextField1;
+    private javax.swing.JPasswordField pw;
+    private javax.swing.JCheckBox showpass;
+    private javax.swing.JComboBox<String> sq;
+    public javax.swing.JTextField un;
+    private javax.swing.JComboBox<String> ut;
+    // End of variables declaration//GEN-END:variables
+}
